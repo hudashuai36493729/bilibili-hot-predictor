@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B站爆款预测 · 锐评一下你的稿件</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ 第一步：配置 AI（向导，首次使用强制） ============ -->
+  <div id="onboarding" class="onboarding">
+    <div class="ob-card">
+      <div class="ob-brand">
+        <div class="ob-logo">📈</div>
+        <h1>B站爆款预测</h1>
+        <p class="ob-sub">锐评一下你的稿件 · 预测爆火概率 · 修改建议 · 导出 Word</p>
+      </div>
+
+      <div class="ob-steps">
+        <div class="ob-step">
+          <span class="step-no">1</span>
+          <div class="step-body">
+            <h3>粘贴 API Key</h3>
+            <input type="password" id="obApiKey" placeholder="sk-…" autocomplete="off" />
+            <p class="step-hint">只需粘贴 Key，工具会<b>自动识别并测试服务商</b>，无需选择服务商、无需填名称</p>
+          </div>
+        </div>
+
+        <div class="ob-step">
+          <span class="step-no">2</span>
+          <div class="step-body">
+            <h3>测试连接</h3>
+            <div class="ob-test-row">
+              <button class="ghost-btn" id="obTestBtn">测试连接</button>
+              <span class="ob-test-msg" id="obTestMsg"></span>
+            </div>
+            <details class="ob-advanced">
+              <summary>高级设置（自动识别失败时可手动指定）</summary>
+              <div class="ob-advanced-body">
+                <label>服务商</label>
+                <select id="obProvider">
+                  <option value="auto" selected>🤖 自动识别 / 探测（推荐）</option>
+                  <option value="deepseek">DeepSeek（深度求索）</option>
+                  <option value="openai">OpenAI（官方）</option>
+                  <option value="moonshot">Kimi（月之暗面）</option>
+                  <option value="dashscope">通义千问（阿里云）</option>
+                  <option value="zhipu">智谱 GLM</option>
+                  <option value="custom">自定义（OpenAI 兼容）</option>
+                </select>
+                <div id="obNameStep" hidden>
+                  <label>服务商名称（自定义）</label>
+                  <input type="text" id="obProviderName" placeholder="例如：本地 Ollama" />
+                </div>
+                <label>API 地址（Base URL）</label>
+                <input type="text" id="obBaseUrl" placeholder="自动识别时留空即可" />
+                <label>模型名称</label>
+                <input type="text" id="obModel" placeholder="自动识别时留空即可" />
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <details class="ob-guide">
+        <summary>📖 如何获取 API Key？（30 秒指引）</summary>
+        <div class="guide-body">
+          <ol>
+            <li>到任一 AI 服务商<b>官网控制台</b>注册并开通「大模型 / API」服务；</li>
+            <li>在「API 密钥 / Key 管理」页面<b>创建一个新 Key</b>，复制那串以 <code>sk-</code> 开头的密钥（智谱是「字母.字母」格式）；</li>
+            <li>回到这里<b>只粘贴 Key</b>，点「测试连接」，工具会自动认出是哪家并连接，成功即可进入。</li>
+          </ol>
+          <p class="guide-warn">🤖 自动识别支持：DeepSeek / OpenAI / Kimi / 通义千问 / 智谱 GLM，依次探测、认到即停。</p>
+          <p class="guide-warn">⚠️ 常见坑：ChatGPT 会员 ≠ OpenAI API 额度；Kimi「Coding 订阅」密钥 ≠ Kimi 开放平台 API Key；DeepSeek 需在 platform.deepseek.com 充值后 Key 才可用。</p>
+          <p class="guide-warn">🔒 你的 Key 只保存在本机浏览器，不会上传到任何服务器；预测时稿件正文会直接发送给识别出的 AI 服务商。</p>
+        </div>
+      </details>
+
+      <button class="primary-btn ob-enter" id="obEnter" disabled>进入工具 →</button>
+      <p class="ob-foot">完成后可在「设置」中随时更换服务商或 Key</p>
+    </div>
+  </div>
+
+  <!-- ============ 主应用 ============ -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-logo">📈</span>
+          <div class="brand-text">
+            <h1>B站爆款预测</h1>
+            <p>锐评一下你的稿件 · 预测爆火概率 · 修改建议 · 导出 Word</p>
+          </div>
+        </div>
+        <nav class="nav-tabs" id="navTabs">
+          <button class="nav-tab active" data-view="predict">🎯 预测锐评</button>
+          <button class="nav-tab" data-view="history">🕘 历史记录</button>
+          <button class="nav-tab" data-view="settings">⚙️ 设置</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 预测页 -->
+      <section id="view-predict" class="view active">
+        <div class="grid-predict">
+          <!-- 左：输入 -->
+          <div class="panel input-panel">
+            <div class="panel-head">
+              <h2>放入稿件</h2>
+              <span class="hint">分区 + 标题 + 口播正文</span>
+            </div>
+
+            <div class="field">
+              <label for="exampleSelect">📄 使用示例（可选）</label>
+              <select id="exampleSelect">
+                <option value="">—— 选择一篇示例稿件，自动填入下方 ——</option>
+                <option value="knowledge">示例一 · 知识区《为什么你的手机电池越用越不耐用》</option>
+                <option value="food">示例二 · 美食区《泡面到底怎么煮才最好吃》</option>
+                <option value="tech">示例三 · 科技区《5 分钟讲清大模型是什么》</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="category">投稿分区</label>
+              <select id="category">
+                <option value="知识">知识</option>
+                <option value="科技">科技</option>
+                <option value="资讯">资讯</option>
+                <option value="汽车">汽车</option>
+                <option value="游戏">游戏</option>
+                <option value="生活">生活</option>
+                <option value="美食">美食</option>
+                <option value="娱乐">娱乐</option>
+                <option value="影视">影视</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="title">视频标题</label>
+              <input type="text" id="title" placeholder="例如：为什么你的手机电池越用越不耐用？" />
+            </div>
+
+            <div class="field">
+              <label for="script">
+                口播正文
+                <span class="field-actions">
+                  <button class="mini-btn" id="btnPaste" title="从剪贴板粘贴">粘贴</button>
+                  <button class="mini-btn" id="btnClear" title="清空">清空</button>
+                </span>
+              </label>
+              <textarea id="script" rows="14" placeholder="粘贴或输入观众真正会听到的口播文案……&#10;&#10;提示：文案越接近成片口播，预测越准确。"></textarea>
+              <div class="char-count"><span id="charCount">0</span> 字</div>
+            </div>
+
+            <button class="primary-btn" id="btnPredict" disabled>
+              <span id="predictBtnText">开始预测</span>
+            </button>
+            <p class="footnote">预测时稿件正文将直接发送给你配置的 AI 服务商，请勿提交敏感或未授权内容。</p>
+          </div>
+
+          <!-- 右：结果 -->
+          <div class="panel result-panel">
+            <div class="panel-head">
+              <h2>锐评结果</h2>
+              <span class="hint">热力值 · 评分构成 · 留存趋势 · 掉点 · 优先动作</span>
+              <button class="mini-btn" id="btnExportWord" style="display:none;margin-left:auto;flex-shrink:0" title="将稿件与修改建议导出为 Word 文档">📄 导出 Word</button>
+            </div>
+
+            <div id="resultEmpty" class="result-empty">
+              <div class="empty-icon">🔮</div>
+              <p>左侧填入稿件，点击「开始预测」</p>
+              <p class="sub">AI 会先判断爆火概率，再告诉你先改哪里</p>
+            </div>
+
+            <div id="resultLoading" class="result-loading hidden">
+              <div class="spinner"></div>
+              <p id="loadingText">正在锐评稿件…</p>
+            </div>
+
+            <div id="resultContent" class="result-content hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 历史页 -->
+      <section id="view-history" class="view">
+        <div class="panel">
+          <div class="panel-head history-head">
+            <h2>历史记录</h2>
+            <span class="hint">保存在本机浏览器中</span>
+            <button class="mini-btn danger" id="btnClearHistory">清空历史</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- 设置页 -->
+      <section id="view-settings" class="view">
+        <div class="panel settings-panel">
+          <div class="panel-head">
+            <h2>AI 服务商设置</h2>
+            <span class="hint">API Key 仅保存在本机浏览器</span>
+          </div>
+
+          <div class="field">
+            <label for="provider">服务商</label>
+            <select id="provider">
+              <option value="deepseek">DeepSeek（深度求索）</option>
+              <option value="openai">OpenAI（官方）</option>
+              <option value="moonshot">Kimi（月之暗面）</option>
+              <option value="dashscope">通义千问（阿里云）</option>
+              <option value="zhipu">智谱 GLM</option>
+              <option value="custom">自定义（OpenAI 兼容）</option>
+            </select>
+          </div>
+
+          <div class="field" id="customNameField" hidden>
+            <label for="providerName">服务商名称（自定义）</label>
+            <input type="text" id="providerName" placeholder="例如：本地 Ollama" />
+          </div>
+
+          <div class="field">
+            <label for="baseUrl">API 地址（Base URL）</label>
+            <input type="text" id="baseUrl" placeholder="https://api.deepseek.com/v1" />
+          </div>
+
+          <div class="field">
+            <label for="apiKey">API Key</label>
+            <input type="password" id="apiKey" placeholder="sk-…" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="model">模型名称</label>
+            <input type="text" id="model" placeholder="deepseek-chat" />
+          </div>
+
+          <div class="settings-actions">
+            <button class="primary-btn" id="btnSaveSettings">保存设置</button>
+            <button class="ghost-btn" id="btnTestConnection">测试连接</button>
+          </div>
+          <p id="settingsMsg" class="settings-msg"></p>
+
+          <details class="guide-inline">
+            <summary>📖 获取 API Key 的简短指引</summary>
+            <div class="guide-body">
+              <ol>
+                <li>到服务商<b>官网控制台</b>注册并开通「大模型 / API」服务；</li>
+                <li>在「API 密钥管理」<b>创建新 Key</b>，复制 <code>sk-</code> 开头的密钥；</li>
+                <li>粘贴到上方，点「测试连接」，成功后「保存设置」。</li>
+              </ol>
+              <p class="guide-warn">⚠️ 网页端会员 / Coding 订阅密钥 ≠ 开放平台 API Key；DeepSeek 需在 platform.deepseek.com 充值后 Key 才可用。</p>
+            </div>
+          </details>
+
+          <div class="divider"></div>
+
+          <h3>服务商快速参考</h3>
+          <table class="ref-table">
+            <thead><tr><th>服务商</th><th>API 地址</th><th>常用模型</th></tr></thead>
+            <tbody>
+              <tr><td>DeepSeek</td><td>https://api.deepseek.com/v1</td><td>deepseek-chat</td></tr>
+              <tr><td>OpenAI</td><td>https://api.openai.com/v1</td><td>gpt-4o-mini / gpt-4o</td></tr>
+              <tr><td>Kimi</td><td>https://api.moonshot.cn/v1</td><td>moonshot-v1-8k / kimi-k2</td></tr>
+              <tr><td>通义千问</td><td>https://dashscope.aliyuncs.com/compatible-mode/v1</td><td>qwen-plus / qwen-max</td></tr>
+              <tr><td>智谱 GLM</td><td>https://open.bigmodel.cn/api/paas/v4</td><td>glm-4-flash / glm-4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>B站爆款预测 · 第三方创作工具，非哔哩哔哩官方产品</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
