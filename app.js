@@ -47,8 +47,11 @@
     },
   };
 
-  // 代理地址。留空 = 自动判断：本地（双击 / 本地服务器）直连，公网部署（Cloudflare Pages）自动走同源 /api/proxy。
-  // 也可以显式填一个代理地址（如 "/api/proxy" 或 "https://your-proxy.workers.dev"）覆盖自动判断。
+  // 代理地址。留空 = 自动判断：
+  //   - 本地（双击 / 本地服务器）直连；
+  //   - Cloudflare Pages / Workers（*.pages.dev / *.workers.dev）自动走同源 /api/proxy；
+  //   - 其他公网托管（GitHub Pages *.github.io 等纯静态）直连（DeepSeek/Kimi/通义/智谱支持浏览器跨域）。
+  // 也可显式填一个代理地址（如 "/api/proxy" 或 "https://your-proxy.workers.dev"）覆盖自动判断。
   const PROXY_BASE_URL = "";
 
   const STORAGE_KEY = "bili-hot-predictor";
@@ -208,7 +211,8 @@
   // 决定走不走代理、走哪个代理：
   //   - 显式填了 PROXY_BASE_URL 就用它；
   //   - 否则本地（file:// / localhost）直连；
-  //   - 公网部署（Cloudflare Pages）自动走同源 /api/proxy（见 functions/api/proxy.js）。
+  //   - Cloudflare Pages/Workers 自动走同源 /api/proxy（见 _worker.js）；
+  //   - GitHub Pages 等其他纯静态托管直连（国内服务商支持浏览器跨域）。
   function resolveProxy() {
     if (PROXY_BASE_URL) return PROXY_BASE_URL;
     const host = (location.hostname || "").toLowerCase();
@@ -218,7 +222,9 @@
       host === "127.0.0.1" ||
       host === "0.0.0.0" ||
       host === "";
-    return isLocal ? null : "/api/proxy";
+    if (isLocal) return null;
+    if (host.endsWith(".pages.dev") || host.endsWith(".workers.dev")) return "/api/proxy";
+    return null;
   }
 
   // 统一请求出口：有代理就走代理（解决公开网站的浏览器跨域），否则直连
