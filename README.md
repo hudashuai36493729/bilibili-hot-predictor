@@ -104,8 +104,14 @@ python -m http.server 8000
 <div align="center">
   <img src="docs/screenshots/01-gate.jpg" width="31%" alt="配置引导" />
   <img src="docs/screenshots/02-workspace.jpg" width="31%" alt="预测工作台" />
-  <img src="docs/screenshots/03-settings.jpg" width="31%" alt="设置" />
+  <img src="docs/screenshots/03-result.jpg" width="31%" alt="预测结果" />
 </div>
+<div align="center">
+  <img src="docs/screenshots/04-word.jpg" width="28%" alt="导出的 Word 文档" />
+  <img src="docs/screenshots/05-settings.jpg" width="31%" alt="AI 服务商设置" />
+</div>
+
+预测结果页给出爆款概率、评分构成和分段留存；导出的 Word 文档里是锐评总览、口播原文批注和优先修改动作。
 
 ## 目录结构
 
