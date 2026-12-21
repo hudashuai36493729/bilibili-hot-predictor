@@ -2,7 +2,7 @@
 
 一个用来判断你的 B站视频稿件能否爆火、并告诉你「先改哪里」的创作工具。
 
-> 灵感来自「源宝看稿」。本工具针对 **B站（哔哩哔哩）口播视频** 场景定制，纯前端实现，无需安装、无需后端、无需构建，打开即用。
+> 灵感来自「源宝看稿」。本工具针对 **B站（哔哩哔哩）口播视频** 场景定制，纯前端实现，无需安装、无需后端、无需构建，打开即可使用（首次需在引导页填入自己的 AI API Key）。
 
 🖥️ **在线演示**：[https://hudashuai36493729.github.io/bilibili-hot-predictor/](https://hudashuai36493729.github.io/bilibili-hot-predictor/)
 
@@ -108,15 +108,14 @@ python -m http.server 8000
 ## 目录结构
 
 ```
-B站播放量预测工具/
+bilibili-hot-predictor/
 ├── index.html     # 页面结构（配置引导 / 预测 / 历史 / 设置）
 ├── style.css      # 样式（B站粉主题）
 ├── app.js         # 逻辑：AI 调用、三层评分、结果渲染、Word 导出、本地存储
 ├── _worker.js       # Cloudflare Pages Advanced Mode 同源代理（公开部署时解决跨域）
 ├── prepare_deploy.py # 一键打包待上传文件到 dist/
 ├── DEPLOY.md      # 部署成公开网站的步骤（Cloudflare Pages）
-├── README.md      # 本文档
-└── 源宝看稿/      # 参考的原版软件（.exe），可留作界面参考
+└── README.md      # 本文档
 ```
 
 ## 后续扩展建议
