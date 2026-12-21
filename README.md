@@ -6,6 +6,8 @@
 
 🖥️ **在线演示**：[https://hudashuai36493729.github.io/bilibili-hot-predictor/](https://hudashuai36493729.github.io/bilibili-hot-predictor/)
 
+📦 **下载**：[GitHub Release 下载](https://github.com/hudashuai36493729/bilibili-hot-predictor/releases/latest)
+
 ## 它能做什么
 
 | 🎯 分区化判断 | 🔎 定位最大掉点 | ✅ 只给 1–3 个优先动作 |
