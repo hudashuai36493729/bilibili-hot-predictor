@@ -4,6 +4,8 @@
 
 > 灵感来自「源宝看稿」。本工具针对 **B站（哔哩哔哩）口播视频** 场景定制，纯前端实现，无需安装、无需后端、无需构建，打开即用。
 
+🖥️ **在线演示**：[https://hudashuai36493729.github.io/bilibili-hot-predictor/](https://hudashuai36493729.github.io/bilibili-hot-predictor/)
+
 ## 它能做什么
 
 | 🎯 分区化判断 | 🔎 定位最大掉点 | ✅ 只给 1–3 个优先动作 |
@@ -91,6 +93,14 @@ python -m http.server 8000
 3. 得到 `https://xxx.pages.dev` 网址，即上线。
 
 > 前端 + 代理同源部署，**无需装 git、无需填代理地址**（`PROXY_BASE_URL` 留空会自动判断）。本地自己用（双击 / `python -m http.server`）也完全不受影响。
+
+## 🖼️ 界面预览
+
+<div align="center">
+  <img src="docs/screenshots/01-gate.jpg" width="31%" alt="配置引导" />
+  <img src="docs/screenshots/02-workspace.jpg" width="31%" alt="预测工作台" />
+  <img src="docs/screenshots/03-settings.jpg" width="31%" alt="设置" />
+</div>
 
 ## 目录结构
 
